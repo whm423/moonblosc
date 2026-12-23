@@ -2,6 +2,10 @@
 package "whm423/moonblosc"
 
 // Values
+pub fn compress(BytesView, Options) -> Result[Bytes, BloscError]
+
+pub fn decompress(BytesView, Limits) -> Result[Bytes, BloscError]
+
 pub fn inspect(BytesView) -> Result[Header, BloscError]
 
 // Errors
@@ -18,6 +22,12 @@ pub(all) enum BloscError {
   CodecFailure(Int32, Int32)
 }
 
+#derive(Eq)
+pub(all) enum Filter {
+  None
+  Shuffle
+}
+
 pub struct Header {
   version : Int32
   versionlz : Int32
@@ -28,6 +38,20 @@ pub struct Header {
   cbytes : Int32
   stored : Bool
 }
+
+pub struct Limits {
+  max_output : Int32
+  max_block : Int32
+  max_blocks : Int32
+}
+pub fn Limits::new(max_output? : Int32, max_block? : Int32, max_blocks? : Int32) -> Self
+
+pub struct Options {
+  typesize : Int32
+  filter : Filter
+  block_size : Int32
+}
+pub fn Options::new(typesize~ : Int32, filter? : Filter, block_size? : Int32) -> Self
 
 // Type aliases
 

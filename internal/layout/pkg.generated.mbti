@@ -4,6 +4,8 @@ package "whm423/moonblosc/internal/layout"
 // Values
 pub fn le32(BytesView, Int32) -> Int32
 
+pub fn put32(FixedArray[Byte], Int32, Int32) -> Unit
+
 // Errors
 
 // Types and methods

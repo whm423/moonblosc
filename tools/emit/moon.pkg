@@ -1,0 +1,6 @@
+import {
+  "whm423/moonblosc",
+  "moonbitlang/core/encoding/hex",
+}
+
+pkgtype(kind: "executable")
