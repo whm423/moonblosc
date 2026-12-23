@@ -39,6 +39,9 @@ def encode(raw, width, shuffle=False, split=False, block=1024, level=5):
 def cases():
     yield "tiny", b"MoonBit", 1, False, False
     yield "zeros", bytes(1024), 4, False, False
+    for n, split in [(2048, False), (2051, False), (4096, True), (4099, True)]:
+        raw = bytes((i // 257 + i // 1024) % 251 for i in range(n))
+        yield f"indexed_{n}", raw, 4, False, split
 
 
 def literal(data):

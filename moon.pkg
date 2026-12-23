@@ -4,3 +4,7 @@ import {
 }
 
 supported_targets = "js + native + wasm + wasm-gc"
+
+import {
+  "moonbitlang/core/encoding/hex",
+} for "test"
