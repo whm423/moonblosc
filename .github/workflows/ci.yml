@@ -37,6 +37,21 @@ jobs:
       - name: Check generated interfaces (.mbti)
         run: |
           moon info
+          # RC3 changed only the generated banner. Keep the RC2 spelling
+          # for the full diff, including every line of the public API.
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess
+          paths = subprocess.check_output(["git", "ls-files", "-z", ":(glob)**/pkg.generated.mbti"])
+          for name in paths.decode().split("\0"):
+              if not name:
+                  continue
+              path = Path(name)
+              data = path.read_bytes()
+              banner = b"// Generated file, DON'T EDIT IT\n"
+              if data.startswith(banner):
+                  path.write_bytes(b"// Generated using `moon info`, DON'T EDIT IT\n" + data[len(banner):])
+          PY
           git diff --exit-code -- ':(glob)**/pkg.generated.mbti'
           test -z "$(git ls-files --others --exclude-standard -- ':(glob)**/pkg.generated.mbti')"
 
