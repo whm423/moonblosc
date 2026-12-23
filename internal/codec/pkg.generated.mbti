@@ -4,6 +4,8 @@ package "whm423/moonblosc/internal/codec"
 // Values
 pub fn decode(BytesView, Int32) -> Bytes?
 
+pub fn encode(BytesView) -> Bytes
+
 // Errors
 
 // Types and methods

@@ -41,6 +41,13 @@ pub fn compress(
     options.block_size / w * w
   }
   let dst : FixedArray[Byte] = FixedArray::make(n + 16, 0)
+  if n >= 128 && options.filter == None {
+    let used = encode_blocks(src, dst, size)
+    if used > 0 {
+      header(dst, options, n, size, used, false)
+      return Ok(Bytes::from_array(dst[:used]))
+    }
+  }
   header(dst, options, n, size, n + 16, true)
   dst.blit_from_bytesview(16, src)
   Ok(Bytes::from_array(dst))

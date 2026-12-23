@@ -6,6 +6,23 @@ fn emit(raw : Bytes, opts : @moonblosc.Options) -> Unit {
 
 ///|
 fn main {
+  let plain = @moonblosc.Options::new(typesize=4, filter=None, block_size=1024)
+  for n in [128, 129, 1023, 1024, 1025, 2048, 2051] {
+    emit(Bytes::make(n, 9), plain)
+  }
+  for n in [1024, 2048] {
+    emit(
+      Bytes::makei(n, i => {
+        let x = i.reinterpret_as_uint() * 2654435761U
+        if i < 1024 {
+          (((x ^ (x >> 16)) * 2246822519U) >> 24).to_byte()
+        } else {
+          0
+        }
+      }),
+      plain,
+    )
+  }
   let opts = @moonblosc.Options::new(typesize=4)
   for n in [0, 1, 7, 127] {
     emit(Bytes::makei(n, i => i.to_byte()), opts)
