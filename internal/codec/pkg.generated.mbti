@@ -1,0 +1,13 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "whm423/moonblosc/internal/codec"
+
+// Values
+pub fn decode(BytesView, Int32) -> Bytes?
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

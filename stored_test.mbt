@@ -1,6 +1,6 @@
 ///|
 test "stored reference with shuffle flag retains original byte order" {
-  let src = b"\x02\x01\x33\x02\x07\x00\x00\x00\x07\x00\x00\x00\x17\x00\x00\x00MoonBit"
+  let src = b"\x02\x01\x33\x02\x07\x00\x00\x00\x06\x00\x00\x00\x17\x00\x00\x00MoonBit"
   let limits = @moonblosc.Limits::new()
   assert_eq(@moonblosc.decompress(src, limits).unwrap(), b"MoonBit")
   assert_true(

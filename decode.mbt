@@ -18,5 +18,21 @@ pub fn decompress(
   if h.stored {
     return Ok(src[16:].to_owned())
   }
-  Err(Unsupported(h.version, h.versionlz, h.flags))
+  guard count == 1 && (h.flags & 0x11) == 0x10 else {
+    return Err(Unsupported(h.version, h.versionlz, h.flags))
+  }
+  guard h.cbytes >= 24 && @layout.le32(src, 16) == 20 else {
+    return Err(InvalidIndex(0))
+  }
+  let length = @layout.le32(src, 20)
+  guard length > 0 && length == h.cbytes - 24 else {
+    return Err(InvalidSplit(0, 0))
+  }
+  if length == h.nbytes {
+    return Ok(src[24:].to_owned())
+  }
+  match @codec.decode(src[24:], h.nbytes) {
+    Some(data) => Ok(data)
+    None => Err(CodecFailure(0, 0))
+  }
 }

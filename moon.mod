@@ -9,3 +9,7 @@ description = "Bounded Blosc 1.x LZ4 chunks for numerical arrays in MoonBit"
 preferred_target = "native"
 
 readme = "README.md"
+
+import {
+  "gaato/lz4@0.1.1",
+}

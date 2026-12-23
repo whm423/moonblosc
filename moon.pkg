@@ -1,3 +1,6 @@
 import {
+  "whm423/moonblosc/internal/codec",
   "whm423/moonblosc/internal/layout",
 }
+
+supported_targets = "js + native + wasm + wasm-gc"

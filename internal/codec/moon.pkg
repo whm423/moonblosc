@@ -1,0 +1,5 @@
+import {
+  "gaato/lz4",
+}
+
+supported_targets = "js + native + wasm + wasm-gc"
