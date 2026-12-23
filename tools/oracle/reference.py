@@ -37,6 +37,13 @@ def encode(raw, width, shuffle=False, split=False, block=1024, level=5):
 
 
 def cases():
+    for width in (1, 2, 4, 8):
+        for shuffle in (False, True):
+            for split in (False, True):
+                name = f"matrix_{width}_{int(shuffle)}_{int(split)}"
+                n = 4096 + width + 3
+                raw = bytes((i // 257 + i // 1024) % 251 for i in range(n))
+                yield name, raw, width, shuffle, split
     yield "tiny", b"MoonBit", 1, False, False
     yield "zeros", bytes(1024), 4, False, False
     for n, split in [(2048, False), (2051, False), (4096, True), (4099, True)]:

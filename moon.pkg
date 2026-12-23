@@ -1,6 +1,7 @@
 import {
   "whm423/moonblosc/internal/codec",
   "whm423/moonblosc/internal/layout",
+  "whm423/moonblosc/internal/filter",
 }
 
 supported_targets = "js + native + wasm + wasm-gc"

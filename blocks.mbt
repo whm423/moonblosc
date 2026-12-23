@@ -5,6 +5,7 @@ fn encode_blocks(
   src : BytesView,
   dst : FixedArray[Byte],
   size : Int32,
+  width : Int32,
 ) -> Int32 {
   let n = src.length()
   let count = 1 + (n - 1) / size
@@ -15,7 +16,11 @@ fn encode_blocks(
   for i in 0..<count {
     let start = i * size
     let end = if n - start < size { n } else { start + size }
-    let block = src[start:end]
+    let block : BytesView = if width > 1 {
+      @filter.shuffle(src[start:end], width)[:]
+    } else {
+      src[start:end]
+    }
     let packed = @codec.encode(block)
     let payload : BytesView = if packed.length() < block.length() {
       packed[:]

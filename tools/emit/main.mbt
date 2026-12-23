@@ -23,6 +23,18 @@ fn main {
       plain,
     )
   }
+  for w in [1, 2, 4, 8] {
+    for n in [1023, 1024, 1025, 1039, 2048, 2055] {
+      let raw = Bytes::makei(n, i => {
+        if i % w == 0 {
+          (i / w).to_byte()
+        } else {
+          0
+        }
+      })
+      emit(raw, @moonblosc.Options::new(typesize=w, block_size=1024))
+    }
+  }
   let opts = @moonblosc.Options::new(typesize=4)
   for n in [0, 1, 7, 127] {
     emit(Bytes::makei(n, i => i.to_byte()), opts)

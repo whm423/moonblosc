@@ -41,8 +41,17 @@ pub fn compress(
     options.block_size / w * w
   }
   let dst : FixedArray[Byte] = FixedArray::make(n + 16, 0)
-  if n >= 128 && options.filter == None {
-    let used = encode_blocks(src, dst, size)
+  if n >= 128 {
+    let used = encode_blocks(
+      src,
+      dst,
+      size,
+      if options.filter == Shuffle {
+        w
+      } else {
+        1
+      },
+    )
     if used > 0 {
       header(dst, options, n, size, used, false)
       return Ok(Bytes::from_array(dst[:used]))

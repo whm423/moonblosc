@@ -18,9 +18,7 @@ pub fn decompress(
   if h.stored {
     return Ok(src[16:].to_owned())
   }
-  guard (h.flags & 1) == 0 else {
-    return Err(Unsupported(h.version, h.versionlz, h.flags))
-  }
+  // Stored chunks above bypass all filtering.
   guard count > 0 && count <= (h.cbytes - 16) / 4 else {
     return Err(InvalidIndex(0))
   }
@@ -72,6 +70,9 @@ pub fn decompress(
         dst.blit_from_bytesview(offset, bytes)
       }
       pos += length
+    }
+    if (h.flags & 1) != 0 && h.typesize > 1 {
+      @filter.restore(dst, i * h.blocksize, size, h.typesize)
     }
   }
   Ok(Bytes::from_array(dst))
