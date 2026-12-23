@@ -1,0 +1,7 @@
+import {
+  "whm423/moonblosc",
+}
+
+supported_targets = "js + native + wasm + wasm-gc"
+
+pkgtype(kind: "executable")

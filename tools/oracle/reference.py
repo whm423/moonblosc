@@ -45,14 +45,16 @@ def cases():
                 raw = bytes((i // 257 + i // 1024) % 251 for i in range(n))
                 yield name, raw, width, shuffle, split
     yield "tiny", b"MoonBit", 1, False, False
+    for n in (0, 1, 127, 128, 129):
+        yield f"boundary_{n}", bytes(n), 4, True, False
+    # One incompressible split next to three compressible splits.
+    import random
+    mixed = random.Random(423).randbytes(256) + bytes(768)
+    yield "mixed", mixed, 4, False, True
     yield "zeros", bytes(1024), 4, False, False
     for n, split in [(2048, False), (2051, False), (4096, True), (4099, True)]:
         raw = bytes((i // 257 + i // 1024) % 251 for i in range(n))
         yield f"indexed_{n}", raw, 4, False, split
-
-
-def literal(data):
-    return 'b"' + "".join(f"\\x{x:02x}" for x in data) + '"'
 
 
 def record(name, raw, width, shuffle, split):

@@ -312,6 +312,114 @@
       "chunk_hex": "020132010700000007000000170000004d6f6f6e426974"
     },
     {
+      "name": "boundary_0",
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "chunk_sha256": "618851be98bbe07e38907a00417419adff28668ab8309d9c17d212736f316c5c",
+      "header": [
+        2,
+        1,
+        51,
+        4,
+        0,
+        1,
+        16
+      ],
+      "width": 4,
+      "shuffle": true,
+      "split": false,
+      "chunk_hex": "02013304000000000100000010000000"
+    },
+    {
+      "name": "boundary_1",
+      "raw_sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+      "chunk_sha256": "5c50cbc9abe684e81e1bdb6a6305525b929cfa57322b11cac4cea5fc458a24c9",
+      "header": [
+        2,
+        1,
+        51,
+        4,
+        1,
+        1,
+        17
+      ],
+      "width": 4,
+      "shuffle": true,
+      "split": false,
+      "chunk_hex": "0201330401000000010000001100000000"
+    },
+    {
+      "name": "boundary_127",
+      "raw_sha256": "15dae5979058bfbf4f9166029b6e340ea3ca374fef578a11dc9e6e923860d7ae",
+      "chunk_sha256": "bcd016a6922500904889fe612e57889714dcfa3730946171e1d4715b6d546004",
+      "header": [
+        2,
+        1,
+        51,
+        4,
+        127,
+        124,
+        143
+      ],
+      "width": 4,
+      "shuffle": true,
+      "split": false,
+      "chunk_hex": "020133047f0000007c0000008f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "boundary_128",
+      "raw_sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+      "chunk_sha256": "e07d4b9560916b995140bb9ee699f590ece9b80ed7dfa97f1e362a3dd0f344f1",
+      "header": [
+        2,
+        1,
+        49,
+        4,
+        128,
+        128,
+        35
+      ],
+      "width": 4,
+      "shuffle": true,
+      "split": false,
+      "chunk_hex": "02013104800000008000000023000000140000000b0000001f00010067500000000000"
+    },
+    {
+      "name": "boundary_129",
+      "raw_sha256": "2c80619d7e7c58257293cda3a878c13e5856f4e06f6f90601276f7b9179c9e07",
+      "chunk_sha256": "1d4718fe38b1d526f4907055cee455d593fe95f91dd775300a3678f0b681f5cb",
+      "header": [
+        2,
+        1,
+        49,
+        4,
+        129,
+        128,
+        44
+      ],
+      "width": 4,
+      "shuffle": true,
+      "split": false,
+      "chunk_hex": "0201310481000000800000002c00000018000000270000000b0000001f000100675000000000000100000000"
+    },
+    {
+      "name": "mixed",
+      "raw_sha256": "a1d3049b31f2c3341819324751b043a7c0a00143f0de7b77325ed480af131049",
+      "chunk_sha256": "da406490d39b8c3f95fe941cadbc9a7c6e33c3debbea3759a3894452b61d65bd",
+      "header": [
+        2,
+        1,
+        32,
+        4,
+        1024,
+        1024,
+        325
+      ],
+      "width": 4,
+      "shuffle": false,
+      "split": true,
+      "chunk_hex": "020120040004000000040000450100001400000000010000484fb15281eed929c5304a8af3134fa307e8b4c38099cfc39f3e9beba5a106b818f048b5ec4f1c92fe2e95ee7a06c9833de4486ee009f837b4f10451200b148d9769d838b86d09eca433e999d360f37480f0a9b1c8ef2dc1c08042b2bb3068cbbafacdea381f164acdd8dcd28f24b698e6c561e12559febcbcefcb184cc2a69b06f7f2913920bcb143ce8ca38523d95e507934ee4aae09e8642b4f1a2b7d14941d1fdac716ff2f1fefb4ea533399fbade70ba2ea10a9ebb42428dd10fdbb036e5cb87c13a9109086ccac13769ba046d89bff0f9aa88fcd1a30b3a3128176461813b78285c79f51158bf78698260f9d637f545cde8e556f2b99fda43b98e6c39f0b0000001f000100e75000000000000b0000001f000100e75000000000000b0000001f000100e7500000000000"
+    },
+    {
       "name": "zeros",
       "raw_sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
       "chunk_sha256": "25614c0bd7fe58af40b63448d8c2400e43c2b88511b71c892d0c04d43888379f",

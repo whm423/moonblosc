@@ -43,6 +43,28 @@ jobs:
       - name: Build Wasm target
         run: moon build --target wasm
 
-      # 可选：若项目有外部参考实现（Oracle），在此安装参考工具并跑差分对拍
-      # - name: Differential oracle check
-      #   run: moon run --deny-warn tests/compare.mbtx
+      - name: Build Native and run the example
+        run: |
+          moon build
+          moon run examples/array
+
+      - name: Replay fixtures on Wasm GC
+        run: moon test --target wasm-gc --deny-warn
+
+      - name: Compile pinned C-Blosc with bundled LZ4
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 https://codeload.github.com/Blosc/c-blosc/tar.gz/34c47e36ac3edcb1954d0eab9c38d7efd8816e7c -o blosc.tar.gz
+          echo '932a36d1765b711d5af6f7fa58345cf4d1ee4228090e94ae63f3400281cd75e8  blosc.tar.gz' | sha256sum --check
+          mkdir source
+          tar xzf blosc.tar.gz -C source --strip-components=1
+          cmake -S source -B cb -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED=ON \
+            -DBUILD_STATIC=OFF -DBUILD_TESTS=OFF -DBUILD_BENCHMARKS=OFF -DBUILD_FUZZERS=OFF \
+            -DDEACTIVATE_ZLIB=ON -DDEACTIVATE_ZSTD=ON -DDEACTIVATE_SNAPPY=ON \
+            -DPREFER_EXTERNAL_LZ4=OFF
+          cmake --build cb --target blosc_shared --parallel 2
+          test -f "$RUNNER_TEMP/cb/blosc/libblosc.so"
+          echo "BLOSC_LIB=$RUNNER_TEMP/cb/blosc/libblosc.so" >> "$GITHUB_ENV"
+
+      - name: Live C-Blosc interoperability
+        run: python3 tools/oracle/check.py
