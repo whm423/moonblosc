@@ -1,0 +1,45 @@
+{
+  "version": "1.21.7",
+  "compressor": "lz4",
+  "level": 5,
+  "threads": 1,
+  "block": 1024,
+  "cases": [
+    {
+      "name": "tiny",
+      "raw_sha256": "1f19be89a3a17e6b56a497f5bbf9cd77c574dea845142123cddc68d8d12ed4fc",
+      "chunk_sha256": "3c14b69a0db0e8903a68a8230f117c3adf1fdc8e54b02bcf4efa55bc5317c770",
+      "header": [
+        2,
+        1,
+        50,
+        1,
+        7,
+        7,
+        23
+      ],
+      "width": 1,
+      "shuffle": false,
+      "split": false,
+      "chunk_hex": "020132010700000007000000170000004d6f6f6e426974"
+    },
+    {
+      "name": "zeros",
+      "raw_sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+      "chunk_sha256": "25614c0bd7fe58af40b63448d8c2400e43c2b88511b71c892d0c04d43888379f",
+      "header": [
+        2,
+        1,
+        48,
+        4,
+        1024,
+        1024,
+        38
+      ],
+      "width": 4,
+      "shuffle": false,
+      "split": false,
+      "chunk_hex": "02013004000400000004000026000000140000000e0000001f000100ffffffea500000000000"
+    }
+  ]
+}

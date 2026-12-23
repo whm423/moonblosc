@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  moonbit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+
+      - name: Toolchain version
+        run: moon version --all
+
+      - name: Update dependencies
+        run: moon update
+
+      - name: Check (deny warnings)
+        run: moon check --deny-warn
+
+      - name: Test (deny warnings)
+        run: moon test --deny-warn
+
+      - name: Format check
+        run: moon fmt --check
+
+      - name: Check generated interfaces (.mbti)
+        run: |
+          moon info
+          git diff --exit-code -- ':(glob)**/pkg.generated.mbti'
+          test -z "$(git ls-files --others --exclude-standard -- ':(glob)**/pkg.generated.mbti')"
+
+      - name: Build Wasm target
+        run: moon build --target wasm
+
+      # 可选：若项目有外部参考实现（Oracle），在此安装参考工具并跑差分对拍
+      # - name: Differential oracle check
+      #   run: moon run --deny-warn tests/compare.mbtx

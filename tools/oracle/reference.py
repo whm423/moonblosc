@@ -1,0 +1,62 @@
+"""Use the pinned official shared library, never a fallback Python codec."""
+import ctypes as c
+import hashlib
+import json
+import os
+from pathlib import Path
+import struct
+
+ROOT = Path(__file__).resolve().parents[2]
+lib = c.CDLL(os.environ["BLOSC_LIB"])
+lib.blosc_get_version_string.restype = c.c_char_p
+lib.blosc_list_compressors.restype = c.c_char_p
+VERSION = lib.blosc_get_version_string().decode()
+if VERSION != "1.21.7" or b"lz4" not in lib.blosc_list_compressors().split(b","):
+    raise RuntimeError("C-Blosc 1.21.7 with LZ4 required")
+lib.blosc_compress_ctx.argtypes = [
+    c.c_int, c.c_int, c.c_size_t, c.c_size_t, c.c_void_p, c.c_void_p,
+    c.c_size_t, c.c_char_p, c.c_size_t, c.c_int]
+lib.blosc_cbuffer_sizes.argtypes = [c.c_void_p] + [c.POINTER(c.c_size_t)] * 3
+lib.blosc_cbuffer_sizes.restype = None
+lib.blosc_set_splitmode.argtypes = [c.c_int]
+lib.blosc_set_splitmode.restype = None
+
+
+def encode(raw, width, shuffle=False, split=False, block=1024, level=5):
+    lib.blosc_set_splitmode(1 if split else 2)
+    dst = c.create_string_buffer(len(raw) + 16)
+    n = lib.blosc_compress_ctx(level, int(shuffle), width, len(raw), raw,
+                               dst, len(dst), b"lz4", block, 1)
+    if n <= 0:
+        raise ValueError("reference compression failed")
+    chunk = dst.raw[:n]
+    sizes = [c.c_size_t() for _ in range(3)]
+    lib.blosc_cbuffer_sizes(chunk, *map(c.byref, sizes))
+    assert [s.value for s in sizes] == [len(raw), n, struct.unpack_from("<I", chunk, 8)[0]]
+    return chunk
+
+
+def cases():
+    yield "tiny", b"MoonBit", 1, False, False
+    yield "zeros", bytes(1024), 4, False, False
+
+
+def literal(data):
+    return 'b"' + "".join(f"\\x{x:02x}" for x in data) + '"'
+
+
+def record(name, raw, width, shuffle, split):
+    chunk = encode(raw, width, shuffle, split)
+    return dict(name=name, raw_sha256=hashlib.sha256(raw).hexdigest(),
+                chunk_sha256=hashlib.sha256(chunk).hexdigest(),
+                header=list(struct.unpack("<4B3I", chunk[:16])),
+                width=width, shuffle=shuffle, split=split, chunk_hex=chunk.hex())
+
+
+if __name__ == "__main__":
+    records = [record(*case) for case in cases()]
+    manifest = dict(version=VERSION, compressor="lz4", level=5, threads=1,
+                    block=1024, cases=records)
+    (ROOT / "testdata/manifest.json").write_text(
+        json.dumps(manifest, indent=2) + "\n", encoding="utf8")
+    print([(r["name"], r["header"], r["chunk_hex"][:32]) for r in records])
