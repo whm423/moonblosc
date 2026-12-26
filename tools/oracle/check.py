@@ -3,6 +3,7 @@ import subprocess
 from fixtures import tests
 from reference import ROOT, VERSION, lib
 from verify import reverse
+from randomized import run
 from threaded import layouts, vectors
 
 
@@ -34,6 +35,7 @@ def main():
             path.unlink()
     print(f"C-Blosc -> MoonBlosc: {count} passed")
     reverse()
+    run()
 
 
 if __name__ == "__main__":

@@ -41,6 +41,18 @@ disabled LZ4 backend fail the check.
   `python tools/oracle/fixtures.py`, then `moon fmt`. Review the resulting
   differences. Running the live test does not regenerate tracked files.
 
+The live check also runs 1,024 deterministic input pairs (seed 0xB105C plus
+case number). Each pair goes through both encoders independently. The native
+driver receives the original input as well as the official chunk, never a
+MoonBlosc round trip as its oracle. Nonempty ranges also go through
+blosc_getitem on both encodings. Replay a reported failure with
+`python tools/oracle/randomized.py --case 42` using the actual case number.
+For 128 <= nbytes < typesize, C-Blosc 1.21.7 clamps capacity to nbytes+16
+and cannot fit its one-byte-block index. Only those reference encodes use
+level 0 (reported separately). The other direction still tests the normal
+MoonBlosc writer against the official reader. No input is dropped.
+A missing codec, skipped branch, process failure or byte mismatch fails CI.
+
 The [format notes](https://github.com/Blosc/c-blosc/blob/v1.21.7/README_CHUNK_FORMAT.rst)
 describe bstarts ambiguously. We follow the actual
 [encoder and decoder](https://github.com/Blosc/c-blosc/blob/v1.21.7/blosc/blosc.c#L813-L857)

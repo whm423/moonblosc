@@ -1,0 +1,9 @@
+import {
+  "whm423/moonblosc",
+  "moonbitlang/core/env",
+  "moonbitlang/core/encoding/base64",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "js + native + wasm + wasm-gc"
