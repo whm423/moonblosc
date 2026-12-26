@@ -45,14 +45,24 @@ def sample(i):
     return (i, width, mode, split, raw, chunk, start, count, packet)
 
 
-def compare(label, actual, expected, chunk):
+def compare(label, actual, expected, chunk, base=0):
     if actual == expected:
         return
     at = next((k for k, pair in enumerate(zip(actual, expected)) if pair[0] != pair[1]),
               min(len(actual), len(expected)))
     block = int.from_bytes(chunk[8:12], "little")
-    raise AssertionError(f"{label}: first differing byte={at}, block={at // block}, "
-                         f"offset={at % block}, header={chunk[:16].hex()}")
+    absolute = base + at
+    w, flags = chunk[3], chunk[2]
+    size = min(block, int.from_bytes(chunk[4:8], "little") - absolute // block * block)
+    split = 0
+    if not flags & 18 and w <= 16 and size == block and size // w >= 128:
+        pos = absolute % block
+        if flags & 1 or (flags & 4 and size // w % 8 == 0):
+            split = pos % w
+        else:
+            split = pos // (size // w)
+    raise AssertionError(f"{label}: first differing byte={absolute}, block={absolute // block}, "
+                         f"split={split}, offset={absolute % block}, header={chunk[:16].hex()}")
 
 
 def executable():
@@ -88,7 +98,7 @@ def run(only=None):
                     assert get_items(chunk, start, count) == expected
                     assert get_items(encoded, start, count) == expected
                     stats["nonempty_ranges"] += 1
-                compare("range", section, expected, chunk)
+                compare("range", section, expected, chunk, start*w)
                 verify(raw, encoded)
                 if 128 <= len(raw) < w:
                     stats["official_level0"] += 1

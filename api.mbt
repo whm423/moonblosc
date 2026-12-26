@@ -23,7 +23,8 @@ pub fn inspect(src : BytesView) -> Result[Header, BloscError] {
     nbytes <= 2147483631 &&
     cbytes >= 16 &&
     blocksize > 0 &&
-    blocksize <= 715827542 else {
+    blocksize <= 715827542 &&
+    (if nbytes == 0 { stored && blocksize == 1 } else { blocksize <= nbytes }) else {
     return Err(InvalidHeader)
   }
   guard !stored || cbytes - 16 == nbytes else { return Err(InvalidHeader) }

@@ -53,6 +53,11 @@ level 0 (reported separately). The other direction still tests the normal
 MoonBlosc writer against the official reader. No input is dropped.
 A missing codec, skipped branch, process failure or byte mismatch fails CI.
 
+Regression coverage includes the 128/129-byte wide-element cases (replay
+cases 155 and 235), corrupted split lengths and huge block sizes on tiny
+chunks. A malformed index fails even an empty range. A bad LZ4 stream
+outside the selected range is unobserved until that block is decoded.
+
 The [format notes](https://github.com/Blosc/c-blosc/blob/v1.21.7/README_CHUNK_FORMAT.rst)
 describe bstarts ambiguously. We follow the actual
 [encoder and decoder](https://github.com/Blosc/c-blosc/blob/v1.21.7/blosc/blosc.c#L813-L857)
