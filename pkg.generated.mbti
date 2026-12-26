@@ -8,6 +8,8 @@ pub fn decompress(BytesView, Limits) -> Result[Bytes, BloscError]
 
 pub fn inspect(BytesView) -> Result[Header, BloscError]
 
+pub fn read_block(BytesView, Int32, Limits) -> Result[Bytes, BloscError]
+
 // Errors
 
 // Types and methods

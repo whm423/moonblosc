@@ -20,6 +20,12 @@ test "absolute offsets and physically reversed blocks" {
     }
   })
   for input in [original, reversed] {
+    for i in 0..<2 {
+      assert_eq(
+        @moonblosc.read_block(input, i, @moonblosc.Limits::new()).unwrap(),
+        Bytes::make(1024, i.to_byte()),
+      )
+    }
     assert_eq(
       @moonblosc.decompress(input, @moonblosc.Limits::new()).unwrap(),
       raw,

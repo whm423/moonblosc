@@ -23,6 +23,11 @@ def tests(prefix):
 test "{prefix} {name}" {{
   let chunk = @hex.decode("{chunk.hex()}")
   let raw = {expected}
+  let step = @moonblosc.inspect(chunk).unwrap().blocksize
+  for offset = 0; offset < raw.length(); offset = offset + step {{
+    let end = if raw.length()-offset < step {{raw.length()}} else {{offset+step}}
+    assert_eq(@moonblosc.read_block(chunk, offset/step, @moonblosc.Limits::new()).unwrap(),raw[offset:end].to_owned())
+  }}
   assert_eq(@moonblosc.decompress(chunk, @moonblosc.Limits::new()).unwrap(), raw)
 }}''')
     return "\n".join(output) + "\n"

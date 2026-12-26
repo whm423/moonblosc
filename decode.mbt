@@ -1,22 +1,19 @@
 ///|
-/// Decode exactly one complete chunk. Check lengths before allocation.
-pub fn decompress(
-  src : BytesView,
-  limits : Limits,
-) -> Result[Bytes, BloscError] {
+/// Validate all offsets and split sizes, without decoding any payload.
+fn validate(src : BytesView, limits : Limits) -> Result[Header, BloscError] {
   let h = match inspect(src) {
     Ok(h) => h
     Err(e) => return Err(e)
   }
   guard src.length() == h.cbytes else { return Err(InvalidHeader) }
-  let count = if h.nbytes == 0 { 0 } else { 1 + (h.nbytes - 1) / h.blocksize }
+  let count = block_count(h)
   guard h.nbytes <= limits.max_output &&
     h.blocksize <= limits.max_block &&
     count <= limits.max_blocks else {
     return Err(LimitExceeded)
   }
   if h.stored {
-    return Ok(src[16:].to_owned())
+    return Ok(h)
   }
   // Stored chunks above bypass all filtering.
   guard count > 0 && count <= (h.cbytes - 16) / 4 else {
@@ -49,35 +46,77 @@ pub fn decompress(
     }
     guard pos == end else { return Err(InvalidIndex(i)) }
   }
-  let dst : FixedArray[Byte] = FixedArray::make(h.nbytes, 0)
-  for pair in order {
-    let (start, i) = pair
-    let size = logical_size(h, i)
-    let parts = split_count(h, size)
-    let expected = size / parts
-    let mut pos = start
-    for j in 0..<parts {
-      let length = @layout.le32(src, pos)
-      pos += 4
-      let payload = src[pos:pos + length]
-      let offset = i * h.blocksize + j * expected
-      if length == expected {
-        dst.blit_from_bytesview(offset, payload)
-      } else {
-        guard @codec.decode(payload, expected) is Some(bytes) else {
-          return Err(CodecFailure(i, j))
-        }
-        dst.blit_from_bytesview(offset, bytes)
+  Ok(h)
+}
+
+///|
+/// Called only after full structural validation. The physical start of
+/// a logical block comes from its original (unsorted) index entry.
+fn decode_into(
+  src : BytesView,
+  h : Header,
+  i : Int32,
+  dst : FixedArray[Byte],
+  base : Int32,
+) -> Result[Unit, BloscError] {
+  let start = @layout.le32(src, 16 + 4 * i)
+  let size = logical_size(h, i)
+  let parts = split_count(h, size)
+  let expected = size / parts
+  let mut pos = start
+  for j in 0..<parts {
+    let length = @layout.le32(src, pos)
+    pos += 4
+    let payload = src[pos:pos + length]
+    let offset = base + j * expected
+    if length == expected {
+      dst.blit_from_bytesview(offset, payload)
+    } else {
+      guard @codec.decode(payload, expected) is Some(bytes) else {
+        return Err(CodecFailure(i, j))
       }
-      pos += length
+      dst.blit_from_bytesview(offset, bytes)
     }
-    if (h.flags & 4) != 0 {
-      @filter.bits(dst, i * h.blocksize, size, h.typesize, inverse=true)
-    } else if (h.flags & 1) != 0 && h.typesize > 1 {
-      @filter.restore(dst, i * h.blocksize, size, h.typesize)
+    pos += length
+  }
+  if (h.flags & 4) != 0 {
+    @filter.bits(dst, base, size, h.typesize, inverse=true)
+  } else if (h.flags & 1) != 0 && h.typesize > 1 {
+    @filter.restore(dst, base, size, h.typesize)
+  }
+
+  Ok(())
+}
+
+///|
+/// Decode exactly one complete chunk.
+pub fn decompress(
+  src : BytesView,
+  limits : Limits,
+) -> Result[Bytes, BloscError] {
+  let h = match validate(src, limits) {
+    Ok(h) => h
+    Err(e) => return Err(e)
+  }
+  if h.stored {
+    return Ok(src[16:].to_owned())
+  }
+  let dst : FixedArray[Byte] = FixedArray::make(h.nbytes, 0)
+  for i in 0..<block_count(h) {
+    if decode_into(src, h, i, dst, i * h.blocksize) is Err(e) {
+      return Err(e)
     }
   }
   Ok(Bytes::from_array(dst))
+}
+
+///|
+fn block_count(h : Header) -> Int32 {
+  if h.nbytes == 0 {
+    0
+  } else {
+    1 + (h.nbytes - 1) / h.blocksize
+  }
 }
 
 ///|
