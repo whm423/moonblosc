@@ -62,6 +62,8 @@ jobs:
         run: |
           moon build
           moon run examples/array
+          moon run examples/range
+          moon run examples/zarr
 
       - name: Replay fixtures on Wasm GC
         run: moon test --target wasm-gc --deny-warn
@@ -89,3 +91,10 @@ jobs:
           cc -O2 -I"$RUNNER_TEMP/source/blosc" bench/reference.c "$BLOSC_LIB" \
             -Wl,-rpath,"$RUNNER_TEMP/cb/blosc" -o "$RUNNER_TEMP/blosc-ref"
           python3 bench/measure.py "$RUNNER_TEMP/blosc-ref"
+
+      - name: Read and write a Zarr v2 grid
+        run: |
+          python3 -m venv "$RUNNER_TEMP/zarr-env"
+          source "$RUNNER_TEMP/zarr-env/bin/activate"
+          python -m pip install 'zarr==2.18.7' 'numcodecs==0.15.1' 'numpy==2.2.6'
+          python tools/oracle/zarr_check.py

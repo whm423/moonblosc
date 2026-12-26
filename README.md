@@ -31,6 +31,12 @@ Block size: 4096 bytes | Blocks: 4
 Byte-for-byte round trip: OK
 ```
 
+Run `moon run examples/range` for a cross-block selection and
+`moon run examples/zarr` to decode a checked-in Zarr v2 chunk.
+The [external round trip](tools/oracle/zarr_check.py) uses zarr 2.18.7,
+numcodecs 0.15.1 and numpy 2.2.6. It passes a fresh chunk to MoonBit and
+opens the re-encoded array in Python. The standalone examples need no Python.
+
 ## API and limits
 
 Import `whm423/moonblosc` in a local package. See the

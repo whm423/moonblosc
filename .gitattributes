@@ -1,2 +1,3 @@
 * text=auto eol=lf
 *.bin binary
+testdata/grid.zarr/0.0 binary
