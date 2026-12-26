@@ -57,6 +57,7 @@ limits. The format has no end-to-end checksum. Validate data integrity externall
 | Feature | Read | Write |
 | --- | --- | --- |
 | Format 2, LZ4 format code 1 and version 1, widths 1–255 | Yes | Yes |
+| LZ4HC payloads and parallel C-Blosc layouts | Yes | No |
 | Plain, ByteShuffle, BitShuffle, partial final element, short last block | Yes | Yes |
 | Stored chunk or uncompressed split | Yes | Yes |
 | Split blocks | Yes | Opt in with `split_mode=Split` for eligible blocks |

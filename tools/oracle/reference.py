@@ -22,11 +22,11 @@ lib.blosc_set_splitmode.argtypes = [c.c_int]
 lib.blosc_set_splitmode.restype = None
 
 
-def encode(raw, width, shuffle=False, split=False, block=1024, level=5):
+def encode(raw, width, shuffle=False, split=False, block=1024, level=5, *, codec='lz4', threads=1):
     lib.blosc_set_splitmode(1 if split else 2)
     dst = c.create_string_buffer(len(raw) + 16)
     n = lib.blosc_compress_ctx(level, int(shuffle), width, len(raw), raw,
-                               dst, len(dst), b"lz4", block, 1)
+                               dst, len(dst), codec.encode(), block, threads)
     if n <= 0:
         raise ValueError("reference compression failed")
     chunk = dst.raw[:n]

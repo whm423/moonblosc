@@ -3,6 +3,7 @@ import subprocess
 from fixtures import tests
 from reference import ROOT, VERSION, lib
 from verify import reverse
+from threaded import layouts, vectors
 
 
 def main():
@@ -11,7 +12,10 @@ def main():
     print(f"C-Blosc {VERSION}, {lib.blosc_list_compressors().decode()}, "
           "threads=1, level=5, requested block=1024", flush=True)
     path = ROOT / "live_test.mbt"
-    source = tests("live")
+    parallel = list(layouts())
+    print("Official layouts (codec, threads, reordered):",
+          [(s["codec"], s["threads"], s["reordered"]) for s in parallel])
+    source = tests("live") + "\n".join(vectors("live", parallel)) + "\n"
     count = source.count('test "live ')
     assert count >= 16
     # Never replace a user file. Remove only the temporary test we created.
