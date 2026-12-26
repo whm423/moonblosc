@@ -36,6 +36,16 @@ def encode(raw, width, shuffle=False, split=False, block=1024, level=5):
     return chunk
 
 
+lib.blosc_getitem.argtypes = [c.c_void_p, c.c_int, c.c_int, c.c_void_p]
+
+
+def get_items(chunk, start, count):
+    dst = c.create_string_buffer(max(1, count * chunk[3]))
+    size = lib.blosc_getitem(chunk, start, count, dst)
+    assert size == count * chunk[3]
+    return dst.raw[:size]
+
+
 def cases():
     for width in (1, 2, 4, 8):
         for shuffle in (False, True):

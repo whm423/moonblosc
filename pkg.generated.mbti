@@ -6,6 +6,8 @@ pub fn compress(BytesView, Options) -> Result[Bytes, BloscError]
 
 pub fn decompress(BytesView, Limits) -> Result[Bytes, BloscError]
 
+pub fn get_items(BytesView, Int32, Int32, Limits) -> Result[Bytes, BloscError]
+
 pub fn inspect(BytesView) -> Result[Header, BloscError]
 
 pub fn read_block(BytesView, Int32, Limits) -> Result[Bytes, BloscError]
@@ -20,6 +22,7 @@ pub(all) enum BloscError {
   InvalidOptions
   LimitExceeded
   InvalidIndex(Int32)
+  InvalidRange(Int32, Int32)
   InvalidSplit(Int32, Int32)
   CodecFailure(Int32, Int32)
 }

@@ -1,5 +1,5 @@
 """Generate standalone MoonBit tests using the official LZ4 encoder."""
-from reference import ROOT, encode, cases, VERSION
+from reference import ROOT, encode, cases, VERSION, get_items
 
 
 def tests(prefix):
@@ -18,11 +18,17 @@ def tests(prefix):
             expected = "Bytes::make(1024, 0)"
         else:
             expected = f'@hex.decode("{raw.hex()}")'
+        items = len(raw) // width
+        start = max(0, min(items - 2, int.from_bytes(chunk[8:12], "little") // width - 1))
+        count = min(4, items - start)
+        expected_range = get_items(chunk, start, count) if count else b""
+        assert expected_range == raw[start * width:(start + count) * width]
         output.append(f'''
 ///|
 test "{prefix} {name}" {{
   let chunk = @hex.decode("{chunk.hex()}")
   let raw = {expected}
+  assert_eq(@moonblosc.get_items(chunk,{start},{count},@moonblosc.Limits::new()).unwrap(),@hex.decode("{expected_range.hex()}"))
   let step = @moonblosc.inspect(chunk).unwrap().blocksize
   for offset = 0; offset < raw.length(); offset = offset + step {{
     let end = if raw.length()-offset < step {{raw.length()}} else {{offset+step}}

@@ -44,6 +44,11 @@ The example uses unwrap only for its own fixed inputs.
 | `compress(src, options)` | Use `Options::new(typesize=4)` for four-byte elements. Defaults to Shuffle and a 64 KiB target rounded down to whole elements. Choose `filter=None` for plain LZ4. |
 | `decompress(src, limits)` | Require exactly one complete chunk. `Limits::new()` caps output at 256 MiB, internal blocks at 8 MiB each and the block count at 65,536. Adjust these independently for trusted larger inputs. |
 
+Use `read_block(src, index, limits)` for one logical block or
+`get_items(src, start, count, limits)` for complete elements. Both validate
+the whole index but only decompress the requested blocks. Invalid element
+ranges return InvalidRange. Empty ranges at the end are valid.
+
 The limits constrain decoded bytes, block size and count. Total memory also
 includes the input, index, LZ4 workspace, filter scratch space and output copies.
 Encoding very large inputs or using tiny block sizes may require higher decode
@@ -56,7 +61,7 @@ limits. The format has no end-to-end checksum. Validate data integrity externall
 | Stored chunk or uncompressed split | Yes | Yes |
 | Split blocks | Yes | Opt in with `split_mode=Split` for eligible blocks |
 | Physically reordered blocks | Yes | Sequential only |
-| Other codecs, Blosc2, streaming, range access | No | No |
+| Other codecs, Blosc2, streaming | No | No |
 
 The decoder checks the index against the physical chunk boundaries before
 allocating the output. Each compressed split must decode to its expected

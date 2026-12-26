@@ -20,6 +20,7 @@ pub(all) enum BloscError {
   InvalidOptions
   LimitExceeded
   InvalidIndex(Int32)
+  InvalidRange(Int32, Int32)
   InvalidSplit(Int32, Int32)
   CodecFailure(Int32, Int32)
 }
