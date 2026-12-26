@@ -93,10 +93,7 @@ fn logical_size(h : Header, i : Int32) -> Int32 {
 ///|
 /// Compatibility rule from blosc_d: a short last block is one stream.
 fn split_count(h : Header, size : Int32) -> Int32 {
-  if (h.flags & 16) == 0 &&
-    h.typesize <= 16 &&
-    size == h.blocksize &&
-    size / h.typesize >= 128 {
+  if (h.flags & 16) == 0 && size == h.blocksize && eligible(h.typesize, size) {
     h.typesize
   } else {
     1

@@ -14,6 +14,19 @@ fn main {
       )
     }
   }
+  for w in [3, 4, 16, 17] {
+    for filter in [@moonblosc.Filter::None, Shuffle, BitShuffle] {
+      emit(
+        Bytes::makei(w * 512 + 1, i => (i / 128).to_byte()),
+        @moonblosc.Options::new(
+          typesize=w,
+          filter~,
+          split_mode=Split,
+          block_size=w * 256,
+        ),
+      )
+    }
+  }
   let plain = @moonblosc.Options::new(typesize=4, filter=None, block_size=1024)
   for n in [128, 129, 1023, 1024, 1025, 2048, 2051] {
     emit(Bytes::make(n, 9), plain)

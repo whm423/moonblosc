@@ -1,4 +1,9 @@
 ///|
+fn eligible(width : Int32, size : Int32) -> Bool {
+  width > 1 && width <= 16 && size / width >= 128
+}
+
+///|
 fn header(
   dst : FixedArray[Byte],
   opt : Options,
@@ -9,8 +14,8 @@ fn header(
 ) -> Unit {
   dst[0] = 2
   dst[1] = 1
-  // LZ4, never split. A stored chunk can retain its filter flag.
-  dst[2] = (0x30 |
+  let split = !stored && opt.split_mode == Split && eligible(opt.typesize, size)
+  dst[2] = ((if split { 0x20 } else { 0x30 }) |
   (match opt.filter {
     None => 0
     Shuffle => 1
@@ -41,7 +46,11 @@ pub fn compress(
   let size = if n == 0 {
     1
   } else if n < options.block_size / w * w {
-    n
+    if options.split_mode == Split && eligible(w, n) {
+      n / w * w
+    } else {
+      n
+    }
   } else {
     options.block_size / w * w
   }

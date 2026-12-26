@@ -7,7 +7,15 @@ pub(all) enum Filter {
 }
 
 ///|
+#derive(Eq)
+pub(all) enum SplitMode {
+  NoSplit
+  Split
+}
+
+///|
 pub struct Options {
+  split_mode : SplitMode
   typesize : Int32
   filter : Filter
   block_size : Int32
@@ -17,10 +25,11 @@ pub struct Options {
 /// Target size is rounded down to a whole element.
 pub fn Options::new(
   typesize~ : Int32,
+  split_mode~ : SplitMode = NoSplit,
   filter~ : Filter = Shuffle,
   block_size~ : Int32 = 65536,
 ) -> Options {
-  { typesize, filter, block_size, }
+  { typesize, filter, block_size, split_mode, }
 }
 
 ///|

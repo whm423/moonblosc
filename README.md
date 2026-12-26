@@ -54,7 +54,8 @@ limits. The format has no end-to-end checksum. Validate data integrity externall
 | Format 2, LZ4 format code 1 and version 1, widths 1–255 | Yes | Yes |
 | Plain, ByteShuffle, BitShuffle, partial final element, short last block | Yes | Yes |
 | Stored chunk or uncompressed split | Yes | Yes |
-| Split blocks and physically reordered blocks | Yes | No, writes sequential no-split blocks |
+| Split blocks | Yes | Opt in with `split_mode=Split` for eligible blocks |
+| Physically reordered blocks | Yes | Sequential only |
 | Other codecs, Blosc2, streaming, range access | No | No |
 
 The decoder checks the index against the physical chunk boundaries before

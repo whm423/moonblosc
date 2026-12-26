@@ -27,20 +27,31 @@ fn encode_blocks(
       Shuffle if width > 1 => @filter.shuffle(input, width)[:]
       _ => input
     }
-    let packed = @codec.encode(block)
-    let payload : BytesView = if packed.length() < block.length() {
-      packed[:]
-    } else {
-      block
-    }
-    if dst.length() - cursor <= 4 ||
-      payload.length() >= dst.length() - cursor - 4 {
-      return 0
-    }
     @layout.put32(dst, 16 + 4 * i, cursor)
-    @layout.put32(dst, cursor, payload.length())
-    dst.blit_from_bytesview(cursor + 4, payload)
-    cursor += 4 + payload.length()
+    let parts = if options.split_mode == Split &&
+      block.length() == size &&
+      eligible(width, size) {
+      width
+    } else {
+      1
+    }
+    let span = block.length() / parts
+    for part in 0..<parts {
+      let plain = block[part * span:(part + 1) * span]
+      let packed = @codec.encode(plain)
+      let payload : BytesView = if packed.length() < span {
+        packed[:]
+      } else {
+        plain
+      }
+      if dst.length() - cursor <= 4 ||
+        payload.length() >= dst.length() - cursor - 4 {
+        return 0
+      }
+      @layout.put32(dst, cursor, payload.length())
+      dst.blit_from_bytesview(cursor + 4, payload)
+      cursor += 4 + payload.length()
+    }
   }
   cursor
 }

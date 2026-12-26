@@ -48,11 +48,18 @@ pub struct Limits {
 pub fn Limits::new(max_output? : Int32, max_block? : Int32, max_blocks? : Int32) -> Self
 
 pub struct Options {
+  split_mode : SplitMode
   typesize : Int32
   filter : Filter
   block_size : Int32
 }
-pub fn Options::new(typesize~ : Int32, filter? : Filter, block_size? : Int32) -> Self
+pub fn Options::new(typesize~ : Int32, split_mode? : SplitMode, filter? : Filter, block_size? : Int32) -> Self
+
+#derive(Eq)
+pub(all) enum SplitMode {
+  NoSplit
+  Split
+}
 
 // Type aliases
 

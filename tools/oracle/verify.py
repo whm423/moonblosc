@@ -23,12 +23,14 @@ def reverse():
     lines = subprocess.check_output(["moon", "run", "tools/emit"], cwd=ROOT, text=True).splitlines()
     assert len(lines) >= 37
     modes = set()
+    split = False
     for i, line in enumerate(lines):
         raw, chunk = map(bytes.fromhex, line.split(":"))
         try:
             verify(raw, chunk)
         except AssertionError as exc:
             raise AssertionError(f"emitter sample {i}, {len(raw)} bytes") from exc
+        split |= not (chunk[2] & 18) and chunk[3] > 1
         if chunk[2] & 2:
             modes.add("stored")
         elif chunk[2] & 4:
@@ -37,7 +39,8 @@ def reverse():
             modes.add(f"shuffle{chunk[3]}")
         else:
             modes.add("plain")
-    assert modes == {"stored", "bits", "plain", "shuffle1", "shuffle2", "shuffle4", "shuffle8"}
+    assert split
+    assert {"stored", "bits", "plain", "shuffle1", "shuffle2", "shuffle4", "shuffle8"} <= modes
     print(f"MoonBlosc -> C-Blosc {VERSION}: {len(lines)} passed")
 
 
