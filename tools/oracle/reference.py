@@ -60,6 +60,20 @@ def cases():
         for rows in (256, 257):
             raw = bytes(i // 64 % 256 for i in range(w * rows + w - 1))
             yield f"bits_{w}_{rows}", raw, w, 2, False
+    # Exercise actual split streams with distinguishable byte lanes. The fixed
+    # block request is a hint. Check the resulting layout in fixtures.py.
+    for name, w, rows, tail, mode in [
+        ("bits_minimum_split", 2, 128, 0, 2),
+        ("bits_partial_rgb", 3, 128, 2, 2),
+        ("bits_bypass_one_extra_row", 4, 129, 0, 2),
+        ("bits_odd_stride_multiple_groups", 5, 192, 1, 2),
+        ("bits_largest_split", 16, 128, 0, 2),
+        ("bits_tail_after_1k", 8, 128, 1, 2),
+        ("shuffle_packed_rgb", 3, 148, 1, 1),
+        ("unfiltered_packed_records", 5, 200, 3, 0),
+    ]:
+        raw = bytes((i // w // 32 + i % w * 21) % 256 for i in range(w * rows + tail))
+        yield "lanes_" + name, raw, w, mode, True
     yield "tiny", b"MoonBit", 1, False, False
     for n in (0, 1, 127, 128, 129):
         yield f"boundary_{n}", bytes(n), 4, True, False
@@ -86,5 +100,5 @@ if __name__ == "__main__":
     manifest = dict(version=VERSION, compressor="lz4", level=5, threads=1,
                     block=1024, cases=records)
     (ROOT / "testdata/manifest.json").write_text(
-        json.dumps(manifest, indent=2) + "\n", encoding="utf8")
+        json.dumps(manifest, indent=2) + "\n", encoding="utf8", newline="\n")
     print([(r["name"], r["header"], r["chunk_hex"][:32]) for r in records])

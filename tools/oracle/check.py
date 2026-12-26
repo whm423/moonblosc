@@ -18,7 +18,7 @@ def main():
           [(s["codec"], s["threads"], s["reordered"]) for s in parallel])
     source = tests("live") + "\n".join(vectors("live", parallel)) + "\n"
     count = source.count('test "live ')
-    assert count >= 16
+    assert count >= 57, f"missing official input cases: {count}"
     # Never replace a user file. Remove only the temporary test we created.
     with path.open("x", encoding="utf8") as out:
         out.write(source)

@@ -28,8 +28,15 @@ jobs:
       - name: Check (deny warnings)
         run: moon check --deny-warn
 
-      - name: Test (deny warnings)
-        run: moon test --deny-warn
+      - name: Run the full offline suite on Native, Wasm GC, Wasm and JS
+        shell: bash
+        run: |
+          for target in native wasm-gc wasm js; do
+            echo "Testing $target"
+            moon test --deny-warn --target "$target" 2>&1 | tee "$RUNNER_TEMP/$target.log"
+            passed=$(sed -nE 's/.*passed: ([0-9]+), failed: 0.*/\1/p' "$RUNNER_TEMP/$target.log")
+            test "$passed" -ge 223
+          done
 
       - name: Test the seven README examples on Native and Wasm GC
         shell: bash
@@ -72,9 +79,6 @@ jobs:
           moon run examples/array
           moon run examples/range
           moon run examples/zarr
-
-      - name: Replay fixtures on Wasm GC
-        run: moon test --target wasm-gc --deny-warn
 
       - name: Test the local archive from a separate module
         run: python3 tools/oracle/package_check.py

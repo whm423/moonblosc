@@ -68,6 +68,42 @@ and measure offsets from byte zero of the chunk. A two-block sequential chunk
 starts its first payload at offset 24. Corrupted samples are tested only
 against MoonBlosc.
 
+## Offline suite
+
+Run `moon test --deny-warn --target native` or substitute `wasm-gc`, `wasm`
+or `js`. The suite has 223 tests per backend, including seven documentation
+examples. No upstream binary or Python installation is needed for replay.
+
+| Cases | Focus |
+| ---: | --- |
+| 63 | Original suite including 28 serial and 3 threaded reference cases |
+| 34 | Header flags, signed lengths, limits, error precedence and storage fallback |
+| 43 | Hand-built LZ4 streams, malformed split lengths, physical permutations and fault locality |
+| 27 | Independent bit and byte permutations, emitted split bytes and encoder size arithmetic |
+| 30 | Partial reads, exact block counts, integer and floating-point bit patterns |
+| 26 | Additional offline reference cases including 18 previously live-only and 8 new split layouts |
+
+The fixed serial corpus contains 54 cases. The generator checks that the
+eight new split examples really use the requested filters and split mode.
+The three threaded samples bring the official-input total to 57. Live
+checks regenerate these inputs, verify 67 MoonBit outputs and run the
+seeded differential pairs. These are reported separately from offline tests.
+
+For a local coverage report run:
+
+```sh
+moon coverage clean
+moon test --target wasm-gc --enable-coverage --deny-warn
+moon coverage report -f full_summary
+```
+
+The library consists of the root package and `internal/`. The report also
+lists separate executables under `bench/`, `examples/` and `tools/`.
+CI runs those separately. A covered point only establishes execution.
+The tests also check bytes, errors, block counts and independent decoders.
+The largest encoder length is tested by passing the size to the same
+pre-allocation check used by the writer, without allocating a 2 GiB buffer.
+
 ## Independent Zarr v2 round trip
 
 From the repository root, use a fresh Python environment (Linux example):

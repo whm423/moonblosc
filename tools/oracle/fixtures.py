@@ -11,6 +11,14 @@ def tests(prefix):
             assert bool(chunk[2] & 16) != split, name
             assert bool(chunk[2] & 1) == shuffle, name
             expected = f"Bytes::makei({len(raw)}, i => ((i / 257 + i / 1024) % 251).to_byte())"
+        elif name.startswith("lanes_"):
+            assert chunk[2] == (0x20, 0x21, 0x24)[shuffle], name
+            block = int.from_bytes(chunk[8:12], "little")
+            assert block == len(raw) // width * width and block // width >= 128, name
+            expected = (f"Bytes::makei({len(raw)}, i => "
+                        f"(i / {width} / 32 + i % {width} * 21).to_byte())")
+        elif name.startswith("width_"):
+            expected = f"Bytes::make({len(raw)}, 0)"
         elif name.startswith("bits_"):
             assert chunk[2] & 4 and not chunk[2] & 2
             expected = f"Bytes::makei({len(raw)}, i => (i / 64).to_byte())"
@@ -28,16 +36,10 @@ def tests(prefix):
 test "{prefix} {name}" {{
   let chunk = @hex.decode("{chunk.hex()}")
   let raw = {expected}
-  assert_eq(@moonblosc.get_items(chunk,{start},{count},@moonblosc.Limits::new()).unwrap(),@hex.decode("{expected_range.hex()}"))
-  let step = @moonblosc.inspect(chunk).unwrap().blocksize
-  for offset = 0; offset < raw.length(); offset = offset + step {{
-    let end = if raw.length()-offset < step {{raw.length()}} else {{offset+step}}
-    assert_eq(@moonblosc.read_block(chunk, offset/step, @moonblosc.Limits::new()).unwrap(),raw[offset:end].to_owned())
-  }}
-  assert_eq(@moonblosc.decompress(chunk, @moonblosc.Limits::new()).unwrap(), raw)
+  verify_reference(chunk,raw,{width},{start},{count},@hex.decode("{expected_range.hex()}"))
 }}''')
     return "\n".join(output) + "\n"
 
 
 if __name__ == "__main__":
-    (ROOT / "fixtures_test.mbt").write_text(tests("official"), encoding="utf8")
+    (ROOT / "fixtures_test.mbt").write_text(tests("official"), encoding="utf8", newline="\n")

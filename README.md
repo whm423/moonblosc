@@ -104,8 +104,11 @@ indices. InvalidOptions indicates a bad width or target block size.
 ## Verification and licensing
 
 [CI](https://github.com/whm423/moonblosc/actions/workflows/ci.yml)
-runs the suite on Native and Wasm GC, builds Wasm, checks the generated
-API and imports a locally packaged archive from a separate module.
+runs 223 offline tests on each of Native, Wasm GC, Wasm and JavaScript.
+These include the seven guide examples. Each target runs the same cases.
+CI also checks the generated API and imports a locally packaged archive from
+a separate module. See the [test inventory](https://github.com/whm423/moonblosc/blob/main/tools/oracle/README.md#offline-suite)
+for coverage and the separate live checks.
 [Benchmarks](https://github.com/whm423/moonblosc/blob/main/bench/README.md) include raw samples and reproduction steps.
 C-Blosc was faster on all seven workloads in the Windows measurements.
 
