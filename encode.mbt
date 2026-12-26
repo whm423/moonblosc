@@ -29,20 +29,19 @@ fn header(
 }
 
 ///|
-/// Produce a single independently decodable chunk.
-pub fn compress(
-  src : BytesView,
+/// Check sizes before allocating the arena, including room for a stored header.
+fn encoding_block_size(
+  n : Int32,
   options : Options,
-) -> Result[Bytes, BloscError] {
+) -> Result[Int32, BloscError] {
   let w = options.typesize
-  let n = src.length()
   guard w >= 1 &&
     w <= 255 &&
     options.block_size >= w &&
     options.block_size <= 715827542 else {
     return Err(InvalidOptions)
   }
-  guard n <= 2147483631 else { return Err(LimitExceeded) }
+  guard n >= 0 && n <= 2147483631 else { return Err(LimitExceeded) }
   let size = if n == 0 {
     1
   } else if n < options.block_size / w * w {
@@ -53,6 +52,20 @@ pub fn compress(
     }
   } else {
     options.block_size / w * w
+  }
+  Ok(size)
+}
+
+///|
+/// Produce a single independently decodable chunk.
+pub fn compress(
+  src : BytesView,
+  options : Options,
+) -> Result[Bytes, BloscError] {
+  let n = src.length()
+  let size = match encoding_block_size(n, options) {
+    Ok(size) => size
+    Err(e) => return Err(e)
   }
   let dst : FixedArray[Byte] = FixedArray::make(n + 16, 0)
   if n >= 128 {
