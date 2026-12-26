@@ -74,6 +74,8 @@ indices. InvalidOptions indicates a bad width or target block size.
 
 ## Verification and licensing
 
+[Benchmarks](bench/README.md) include the two workers, raw samples, limits and reproduction steps.
+
 See [the independent oracle](tools/oracle/README.md) for reproducing both
 directions with upstream C-Blosc 1.21.7. Tests compare original bytes,
 allowing different block choices and valid LZ4 encodings. Additional local

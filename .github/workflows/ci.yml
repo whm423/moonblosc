@@ -83,3 +83,9 @@ jobs:
 
       - name: Live C-Blosc interoperability
         run: python3 tools/oracle/check.py
+
+      - name: Exercise single-thread Native benchmarks
+        run: |
+          cc -O2 -I"$RUNNER_TEMP/source/blosc" bench/reference.c "$BLOSC_LIB" \
+            -Wl,-rpath,"$RUNNER_TEMP/cb/blosc" -o "$RUNNER_TEMP/blosc-ref"
+          python3 bench/measure.py "$RUNNER_TEMP/blosc-ref"
