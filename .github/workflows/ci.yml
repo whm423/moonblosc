@@ -31,6 +31,14 @@ jobs:
       - name: Test (deny warnings)
         run: moon test --deny-warn
 
+      - name: Test the seven README examples on Native and Wasm GC
+        shell: bash
+        run: |
+          for target in native wasm-gc; do
+            moon test README.mbt.md --deny-warn --target "$target" 2>&1 | tee "$RUNNER_TEMP/guide.log"
+            grep -F 'passed: 7,' "$RUNNER_TEMP/guide.log"
+          done
+
       - name: Format check
         run: moon fmt --check
 
@@ -67,6 +75,9 @@ jobs:
 
       - name: Replay fixtures on Wasm GC
         run: moon test --target wasm-gc --deny-warn
+
+      - name: Test the local archive from a separate module
+        run: python3 tools/oracle/package_check.py
 
       - name: Compile pinned C-Blosc with bundled LZ4
         run: |

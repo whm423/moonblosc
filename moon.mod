@@ -8,7 +8,11 @@ description = "Bounded Blosc 1.x LZ4 chunks for numerical arrays in MoonBit"
 
 preferred_target = "native"
 
-readme = "README.md"
+readme = "README.mbt.md"
+
+repository = "https://github.com/whm423/moonblosc"
+
+keywords = [ "blosc", "lz4", "compression", "bitshuffle", "zarr" ]
 
 import {
   "gaato/lz4@0.1.1",

@@ -5,7 +5,7 @@ a shared build of [C-Blosc v1.21.7](https://github.com/Blosc/c-blosc/tree/v1.21.
 (commit 34c47e36ac3edcb1954d0eab9c38d7efd8816e7c).
 The [CI recipe](../../.github/workflows/ci.yml) checks the source archive
 hash and compiles the upstream library with bundled LZ4 1.10.0.
-No Python packages or Python Blosc wrappers are required.
+The C-Blosc check uses the Python standard library. The separate Zarr test below uses a virtual environment.
 
 From the project root on Linux, with the upstream source in /tmp/c-blosc,
 run the following commands.
@@ -26,9 +26,12 @@ disabled LZ4 backend fail the check.
 - **Official writer.** reference.py calls blosc_compress_ctx at level 5 with
   one thread, requests a 1,024-byte block and sets ALWAYS or NEVER split.
   The library can adjust block size. blosc_cbuffer_sizes checks actual lengths.
-  fixtures.py covers all four widths, both filter modes and both split settings,
-  plus stored, short, mixed and boundary cases. check.py runs a temporary set of
-  live MoonBit tests and removes its own file after testing.
+  fixtures.py covers plain and shuffled widths 1, 2, 4, 8 with both split
+  settings, additional widths, BitShuffle, stored, short and mixed cases.
+  threaded.py adds LZ4HC with one and four threads and LZ4 with two.
+  Scheduling varies. testdata/threaded.json preserves observed physical
+  permutations for replay. check.py runs temporary live MoonBit tests and
+  removes its own file after testing.
 - **Official reader.** tools/emit produces raw and encoded hex pairs.
   verify.py calls blosc_cbuffer_validate, checks the bounded output length
   and compares every byte from blosc_decompress_ctx. The suite requires
@@ -64,3 +67,25 @@ describe bstarts ambiguously. We follow the actual
 and measure offsets from byte zero of the chunk. A two-block sequential chunk
 starts its first payload at offset 24. Corrupted samples are tested only
 against MoonBlosc.
+
+## Independent Zarr v2 round trip
+
+From the repository root, use a fresh Python environment (Linux example):
+
+```sh
+python3 -m venv /tmp/zarr-env
+. /tmp/zarr-env/bin/activate
+python -m pip install 'zarr==2.18.7' 'numcodecs==0.15.1' 'numpy==2.2.6'
+python tools/oracle/zarr_check.py
+```
+
+Python verifies the checked-in grid and produces a new 32 × 64 grid of
+little-endian uint32 values. The MoonBit example decodes and writes its
+single chunk. Python reopens the result and compares every element.
+
+## Local package check
+
+Run `python3 tools/oracle/package_check.py` to build a local archive,
+inspect its file list and run its tests, guide and examples after extraction.
+A second module imports the extracted package in a temporary workspace and
+checks a range read on Wasm GC. This command does not upload the archive.
