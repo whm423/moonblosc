@@ -3,6 +3,7 @@
 pub(all) enum Filter {
   None
   Shuffle
+  BitShuffle
 }
 
 ///|

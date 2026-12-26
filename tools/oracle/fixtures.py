@@ -11,6 +11,9 @@ def tests(prefix):
             assert bool(chunk[2] & 16) != split, name
             assert bool(chunk[2] & 1) == shuffle, name
             expected = f"Bytes::makei({len(raw)}, i => ((i / 257 + i / 1024) % 251).to_byte())"
+        elif name.startswith("bits_"):
+            assert chunk[2] & 4 and not chunk[2] & 2
+            expected = f"Bytes::makei({len(raw)}, i => (i / 64).to_byte())"
         elif name == "zeros":
             expected = "Bytes::make(1024, 0)"
         else:

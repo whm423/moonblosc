@@ -46,6 +46,10 @@ def cases():
                 yield name, raw, width, shuffle, split
     for w in (3, 5, 7, 16, 17, 255):
         yield f"width_{w}", bytes(16*w + 1), w, True, False
+    for w in (1, 2, 3, 4, 8, 17):
+        for rows in (256, 257):
+            raw = bytes(i // 64 % 256 for i in range(w * rows + w - 1))
+            yield f"bits_{w}_{rows}", raw, w, 2, False
     yield "tiny", b"MoonBit", 1, False, False
     for n in (0, 1, 127, 128, 129):
         yield f"boundary_{n}", bytes(n), 4, True, False

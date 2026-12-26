@@ -6,6 +6,14 @@ fn emit(raw : Bytes, opts : @moonblosc.Options) -> Unit {
 
 ///|
 fn main {
+  for w in [1, 2, 3, 4, 8, 17] {
+    for rows in [256, 257] {
+      emit(
+        Bytes::makei(w * rows + w - 1, i => (i / 64).to_byte()),
+        @moonblosc.Options::new(typesize=w, filter=BitShuffle),
+      )
+    }
+  }
   let plain = @moonblosc.Options::new(typesize=4, filter=None, block_size=1024)
   for n in [128, 129, 1023, 1024, 1025, 2048, 2051] {
     emit(Bytes::make(n, 9), plain)

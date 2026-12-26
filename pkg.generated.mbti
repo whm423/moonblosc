@@ -26,6 +26,7 @@ pub(all) enum BloscError {
 pub(all) enum Filter {
   None
   Shuffle
+  BitShuffle
 }
 
 pub struct Header {

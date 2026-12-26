@@ -12,7 +12,7 @@ pub fn inspect(src : BytesView) -> Result[Header, BloscError] {
     versionlz == 1 &&
     flags >> 5 == 1 &&
     (flags & 8) == 0 &&
-    (stored || (flags & 4) == 0) &&
+    (flags & 5) != 5 &&
     typesize > 0 else {
     return Err(Unsupported(version, versionlz, flags))
   }

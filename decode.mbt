@@ -71,7 +71,9 @@ pub fn decompress(
       }
       pos += length
     }
-    if (h.flags & 1) != 0 && h.typesize > 1 {
+    if (h.flags & 4) != 0 {
+      @filter.bits(dst, i * h.blocksize, size, h.typesize, inverse=true)
+    } else if (h.flags & 1) != 0 && h.typesize > 1 {
       @filter.restore(dst, i * h.blocksize, size, h.typesize)
     }
   }

@@ -2,6 +2,8 @@
 package "whm423/moonblosc/internal/filter"
 
 // Values
+pub fn bits(FixedArray[Byte], Int32, Int32, Int32, inverse~ : Bool) -> Unit
+
 pub fn restore(FixedArray[Byte], Int32, Int32, Int32) -> Unit
 
 pub fn shuffle(BytesView, Int32) -> Bytes

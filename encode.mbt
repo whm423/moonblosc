@@ -11,7 +11,11 @@ fn header(
   dst[1] = 1
   // LZ4, never split. A stored chunk can retain its filter flag.
   dst[2] = (0x30 |
-  (if opt.filter == Shuffle { 1 } else { 0 }) |
+  (match opt.filter {
+    None => 0
+    Shuffle => 1
+    BitShuffle => 4
+  }) |
   (if stored { 2 } else { 0 })).to_byte()
   dst[3] = opt.typesize.to_byte()
   @layout.put32(dst, 4, n)
@@ -43,16 +47,7 @@ pub fn compress(
   }
   let dst : FixedArray[Byte] = FixedArray::make(n + 16, 0)
   if n >= 128 {
-    let used = encode_blocks(
-      src,
-      dst,
-      size,
-      if options.filter == Shuffle {
-        w
-      } else {
-        1
-      },
-    )
+    let used = encode_blocks(src, dst, size, options)
     if used > 0 {
       header(dst, options, n, size, used, false)
       return Ok(Bytes::from_array(dst[:used]))

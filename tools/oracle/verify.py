@@ -31,11 +31,13 @@ def reverse():
             raise AssertionError(f"emitter sample {i}, {len(raw)} bytes") from exc
         if chunk[2] & 2:
             modes.add("stored")
+        elif chunk[2] & 4:
+            modes.add("bits")
         elif chunk[2] & 1:
             modes.add(f"shuffle{chunk[3]}")
         else:
             modes.add("plain")
-    assert modes == {"stored", "plain", "shuffle1", "shuffle2", "shuffle4", "shuffle8"}
+    assert modes == {"stored", "bits", "plain", "shuffle1", "shuffle2", "shuffle4", "shuffle8"}
     print(f"MoonBlosc -> C-Blosc {VERSION}: {len(lines)} passed")
 
 
