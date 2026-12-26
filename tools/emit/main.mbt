@@ -35,6 +35,12 @@ fn main {
       emit(raw, @moonblosc.Options::new(typesize=w, block_size=1024))
     }
   }
+  for w in [3, 5, 7, 16, 17, 255] {
+    emit(
+      Bytes::make(32 * w + 1, 42),
+      @moonblosc.Options::new(typesize=w, filter=None),
+    )
+  }
   let opts = @moonblosc.Options::new(typesize=4)
   for n in [0, 1, 7, 127] {
     emit(Bytes::makei(n, i => i.to_byte()), opts)

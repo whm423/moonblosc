@@ -27,7 +27,8 @@ pub fn compress(
 ) -> Result[Bytes, BloscError] {
   let w = options.typesize
   let n = src.length()
-  guard (w == 1 || w == 2 || w == 4 || w == 8) &&
+  guard w >= 1 &&
+    w <= 255 &&
     options.block_size >= w &&
     options.block_size <= 715827542 else {
     return Err(InvalidOptions)

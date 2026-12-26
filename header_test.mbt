@@ -30,7 +30,6 @@ test "inspect refuses short, unknown and reserved headers" {
       (2, 0x38),
       (2, 0x40),
       (2, 0x34),
-      (3, 3),
       (3, 0),
       (7, 255),
     ] {

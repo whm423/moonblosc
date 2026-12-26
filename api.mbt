@@ -13,7 +13,7 @@ pub fn inspect(src : BytesView) -> Result[Header, BloscError] {
     flags >> 5 == 1 &&
     (flags & 8) == 0 &&
     (stored || (flags & 4) == 0) &&
-    (typesize == 1 || typesize == 2 || typesize == 4 || typesize == 8) else {
+    typesize > 0 else {
     return Err(Unsupported(version, versionlz, flags))
   }
   let nbytes = @layout.le32(src, 4)
